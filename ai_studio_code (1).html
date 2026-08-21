@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cha Ching Account | Pro Investment Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; transition: background-color 0.3s ease; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        input:focus { outline: none; border-color: #10b981; box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-4">
+            <div>
+                <h1 class="text-4xl font-bold tracking-tight text-emerald-400">Cha Ching <span class="text-white">Account</span></h1>
+                <p class="text-slate-400 mt-2 text-lg">Detailed breakdown of your wealth growth.</p>
+            </div>
+            <div class="bg-emerald-500/10 text-emerald-400 px-4 py-2 rounded-full border border-emerald-500/20 font-semibold flex items-center gap-2">
+                <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span> System Live
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Input Section -->
+            <div class="lg:col-span-1">
+                <div class="glass-card p-8 rounded-3xl sticky top-8">
+                    <h2 class="text-xl font-semibold mb-6 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Parameters
+                    </h2>
+                    
+                    <div class="space-y-5">
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-2 font-medium">Initial Principal ($)</label>
+                            <input type="number" id="principal" value="10000" class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3 text-white transition-all">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-2 font-medium">Monthly Investment ($)</label>
+                            <input type="number" id="monthly" value="1000" class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3 text-white transition-all">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-2 font-medium">Annual Interest Rate (%)</label>
+                            <input type="number" id="rate" value="10" step="0.1" class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3 text-white transition-all">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-2 font-medium">Duration (Years)</label>
+                            <input type="number" id="years" value="15" class="w-full bg-slate-900/50 border border-slate-700 rounded-xl px-4 py-3 text-white transition-all">
+                        </div>
+                    </div>
+
+                    <button onclick="calculate()" class="w-full mt-8 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-4 rounded-xl transition-all shadow-lg shadow-emerald-500/20 flex justify-center items-center gap-2">
+                        Calculate Results
+                    </button>
+                </div>
+            </div>
+
+            <!-- Visualization & Results -->
+            <div class="lg:col-span-2 space-y-8">
+                <!-- New Result Cards Layout -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="glass-card p-6 rounded-3xl border-t-4 border-blue-500 shadow-xl">
+                        <p class="text-slate-400 text-xs uppercase tracking-wider font-bold">Total Invested</p>
+                        <h3 id="totalInvested" class="text-2xl font-bold text-white mt-2">$0.00</h3>
+                        <p class="text-[10px] text-slate-500 mt-1">Sum of all contributions</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-3xl border-t-4 border-amber-500 shadow-xl">
+                        <p class="text-slate-400 text-xs uppercase tracking-wider font-bold">Total Returns</p>
+                        <h3 id="totalReturns" class="text-2xl font-bold text-amber-400 mt-2">$0.00</h3>
+                        <p class="text-[10px] text-slate-500 mt-1">Profit from interest</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-3xl border-t-4 border-emerald-500 shadow-xl">
+                        <p class="text-slate-400 text-xs uppercase tracking-wider font-bold">Maturity Value</p>
+                        <h3 id="maturityValue" class="text-2xl font-bold text-emerald-400 mt-2">$0.00</h3>
+                        <p class="text-[10px] text-slate-500 mt-1">Final estimated balance</p>
+                    </div>
+                </div>
+
+                <!-- Chart Container -->
+                <div class="glass-card p-8 rounded-3xl">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-semibold">Growth Projection</h2>
+                        <div class="flex gap-4 text-xs">
+                            <span class="flex items-center gap-1 text-emerald-400"><span class="w-2 h-2 bg-emerald-400 rounded-full"></span> Balance</span>
+                        </div>
+                    </div>
+                    <div class="h-[400px]">
+                        <canvas id="growthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-16 py-8 border-t border-slate-900 text-center text-slate-500 text-sm">
+            &copy; 2024 Cha Ching Account Financial Engine. Built for accuracy and speed.
+        </footer>
+    </div>
+
+    <script>
+        let myChart;
+
+        function calculate() {
+            const P = parseFloat(document.getElementById('principal').value) || 0;
+            const PMT = parseFloat(document.getElementById('monthly').value) || 0;
+            const annualRate = (parseFloat(document.getElementById('rate').value) || 0) / 100;
+            const years = parseInt(document.getElementById('years').value) || 0;
+            
+            const months = years * 12;
+            const monthlyRate = annualRate / 12;
+            
+            let dataPoints = [];
+            let labels = [];
+
+            // Calculate for each year
+            for (let i = 0; i <= years; i++) {
+                let monthsPassed = i * 12;
+                let balance;
+
+                if (monthlyRate === 0) {
+                    balance = P + (PMT * monthsPassed);
+                } else {
+                    // FV Formula: P(1+r)^n + PMT * [((1+r)^n - 1) / r]
+                    const principalGrowth = P * Math.pow((1 + monthlyRate), monthsPassed);
+                    const contributionsGrowth = PMT * ((Math.pow((1 + monthlyRate), monthsPassed) - 1) / monthlyRate);
+                    balance = principalGrowth + contributionsGrowth;
+                }
+                
+                dataPoints.push(balance.toFixed(2));
+                labels.push(`Year ${i}`);
+            }
+
+            // Final Totals
+            const totalMaturity = parseFloat(dataPoints[dataPoints.length - 1]);
+            const investedCapital = P + (PMT * months);
+            const profit = totalMaturity - investedCapital;
+
+            // Formatting
+            const formatter = new Intl.NumberFormat('en-US', { 
+                style: 'currency', 
+                currency: 'USD',
+                maximumFractionDigits: 0
+            });
+
+            // Update UI
+            document.getElementById('totalInvested').innerText = formatter.format(investedCapital);
+            document.getElementById('totalReturns').innerText = formatter.format(profit);
+            document.getElementById('maturityValue').innerText = formatter.format(totalMaturity);
+
+            updateChart(labels, dataPoints);
+        }
+
+        function updateChart(labels, data) {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            
+            if (myChart) {
+                myChart.destroy();
+            }
+
+            // Gradient for the line area
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(16, 185, 129, 0.4)');
+            gradient.addColorStop(1, 'rgba(16, 185, 129, 0)');
+
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Total Value',
+                        data: data,
+                        borderColor: '#10b981',
+                        borderWidth: 3,
+                        backgroundColor: gradient,
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        pointHoverRadius: 6,
+                        pointHitRadius: 30,
+                        pointBackgroundColor: '#10b981',
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { intersect: false, mode: 'index' },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#0f172a',
+                            titleColor: '#94a3b8',
+                            bodyColor: '#fff',
+                            bodyFont: { weight: 'bold' },
+                            padding: 12,
+                            borderColor: '#1e293b',
+                            borderWidth: 1,
+                            displayColors: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(255, 255, 255, 0.03)' },
+                            ticks: { 
+                                color: '#64748b',
+                                callback: value => '$' + (value / 1000) + 'k'
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#64748b' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initial Run
+        calculate();
+    </script>
+</body>
+</html>
